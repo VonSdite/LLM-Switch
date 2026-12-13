@@ -214,15 +214,61 @@ test('Kimi 系列使用官方上下文和输出默认值', () => {
 
 test('Kimi K3.1 和 GPT-6.1 Terra 使用内置参数', () => {
   assert.deepEqual(mergeFetchedModels([], ['kimi-k3.1-pro', 'kimi-k3.1-pro-highspeed', 'gpt-6.1-terra']), [
-    { id: 'gpt-6.1-terra', contextWindow: 272_000, compactThresholdPercent: 85, maxOutputTokens: 128_000 },
+    { id: 'gpt-6.1-terra', contextWindow: 500_000, compactThresholdPercent: 85, maxOutputTokens: 128_000 },
     { id: 'kimi-k3.1-pro', contextWindow: 1_048_576, compactThresholdPercent: 60, maxOutputTokens: 131_072 },
     { id: 'kimi-k3.1-pro-highspeed', contextWindow: 1_048_576, compactThresholdPercent: 60, maxOutputTokens: 131_072 }
   ]);
   assert.deepEqual(getModelParameterSuggestions('kimi-k3.1-pro').maxOutputTokens.map((candidate) => candidate.value), [131_072, 1_048_576]);
-  assert.deepEqual(getModelParameterSuggestions('gpt-6.1-terra').contextWindow.map((candidate) => candidate.value), [272_000, 872_000, 1_050_000]);
+  assert.deepEqual(getModelParameterSuggestions('gpt-6.1-terra').contextWindow.map((candidate) => candidate.value), [500_000, 872_000, 1_050_000]);
   assert.equal(getModelParameterSuggestions('provider/gpt-6.1-terra-20261026').matchKind, 'snapshot');
   assert.equal(getModelParameterSuggestions('gpt-6.1-terra-pro').matchKind, 'alias');
   assert.equal(getModelParameterSuggestions('kimi-k3.1').matchKind, 'alias');
+});
+
+test('GPT 的 Codex 默认上下文优先于客户端上限和 OpenRouter 目录值', () => {
+  for (const [id, context] of [
+    ['openai/GPT-6.3-Astra', 272_000],
+    ['gpt-6.2-astra-pro', 272_000],
+    ['gpt-6.2-sol', 500_000],
+    ['gpt-6.1-sol', 500_000]
+  ] as const) {
+    const preset = getModelParameterSuggestions(id);
+    assert.deepEqual(preset.contextWindow.map(c => c.value), [context, 872_000, 1_050_000], id);
+    assert.deepEqual(preset.contextWindow.map(c => c.kind), ['client-default', 'client-default', 'derived']);
+    assert.deepEqual(mergeFetchedModels([], [id]), [
+      { id, contextWindow: context, compactThresholdPercent: 85, maxOutputTokens: 128_000 }
+    ]);
+  }
+  assert.equal(getModelParameterSuggestions('gpt-6.2-sol-pro').matchKind, 'alias');
+  assert.equal(getModelParameterSuggestions('gpt-6.3-astra-2026-12-10').matchKind, 'snapshot');
+});
+
+test('MiniMax 和 Qwen4 按模型区分默认输出和输出上限', () => {
+  for (const [id, limit] of [
+    ['MiniMax/MiniMax-M4', 262_144],
+    ['MiniMax-M3.1-Flash', 524_288],
+    ['qwen4-max', 262_144],
+    ['Qwen/Qwen4-35B-A3B', 262_144]
+  ] as const) {
+    const preset = getModelParameterSuggestions(id);
+    assert.equal(preset.contextWindow[0].value, 1_000_000, id);
+    assert.deepEqual(preset.maxOutputTokens.map(c => c.value), [131_072, limit], id);
+  }
+  assert.equal(getModelParameterSuggestions('qwen4-max-preview').matchKind, 'alias');
+  assert.equal(getModelParameterSuggestions('minimax-m3-1-flash').matchKind, 'alias');
+});
+
+test('DeepSeek 版本和别名、智谱与 Kimi 高速版匹配对应参数', () => {
+  for (const id of ['deepseek-v4.1-flash-1017', 'deepseek-v4-pro-0813', '~deepseek/deepseek-pro-latest', 'deepseek-flash-latest']) {
+    const preset = getModelParameterSuggestions(id);
+    assert.equal(preset.contextWindow[0].value, 1_048_576, id);
+    assert.equal(preset.maxOutputTokens[0].value, 393_216, id);
+  }
+  for (const id of ['ZHIPU/GLM-5.4', 'glm-5.3-flashx', 'kimi/kimi-k3.1-pro-highspeed']) {
+    const preset = getModelParameterSuggestions(id);
+    assert.equal(preset.contextWindow[0].value, 1_048_576, id);
+    assert.equal(preset.maxOutputTokens[0].value, 131_072, id);
+  }
 });
 
 test('Claude 1M 后缀归一化且不会重复追加', () => {

@@ -19,6 +19,7 @@ export interface ModelLimitPreset {
   maxOutputTokens: ModelParameterCandidate[];
 }
 
+const BIGMODEL_GLM_54_URL = 'https://docs.bigmodel.cn/cn/guide/models/glm-5.4';
 const BIGMODEL_GLM_53_URL = 'https://docs.bigmodel.cn/cn/guide/models/text/glm-5.3';
 const BIGMODEL_GLM_53_FLASH_URL = 'https://docs.bigmodel.cn/cn/guide/models/vlm/glm-5.3-flash';
 const BIGMODEL_GLM_52_URL = 'https://docs.bigmodel.cn/cn/guide/models/text/glm-5.2';
@@ -51,7 +52,10 @@ const CHECKED_AT = '2026-08-26';
 const CURRENT_CHECKED_AT = '2026-09-06';
 const LATEST_CHECKED_AT = '2026-09-24';
 const UPDATED_CHECKED_AT = '2026-10-08';
-const NEWEST_CHECKED_AT = '2026-10-29';
+const OCTOBER_29_CHECKED_AT = '2026-10-29';
+const DECEMBER_CHECKED_AT = '2026-12-13';
+const MINIMAX_CHAT_URL = 'https://platform.minimax.io/docs/api-reference/text-chat-openai.md';
+const MINIMAX_SDK_URL = 'https://platform.minimax.io/docs/api-reference/text-openai-api.md';
 
 const official = (value: number, label: string, sourceUrl: string, checkedAt = CHECKED_AT): ModelParameterCandidate => ({
   value,
@@ -89,11 +93,11 @@ const anthropicOfficial = (value: number, label: string): ModelParameterCandidat
   LATEST_CHECKED_AT
 );
 
-const deepSeekOfficial = (value: number, label: string): ModelParameterCandidate => official(
+const deepSeekOfficial = (value: number, label: string, checkedAt = LATEST_CHECKED_AT): ModelParameterCandidate => official(
   value,
   label,
   DEEPSEEK_URL,
-  LATEST_CHECKED_AT
+  checkedAt
 );
 
 const gptContextWindows = (apiUrl: string): ModelParameterCandidate[] => [
@@ -119,13 +123,41 @@ const currentCodexMaxOutputTokens = (): ModelParameterCandidate[] => [
   openAiClientDefault(128_000, 'Codex 默认最大输出 128,000', LATEST_CHECKED_AT)
 ];
 
+const openRouterCandidate = (value: number, label: string): ModelParameterCandidate => ({
+  value,
+  kind: 'derived',
+  label,
+  sourceUrl: 'https://openrouter.ai/api/v1/models',
+  checkedAt: DECEMBER_CHECKED_AT
+});
+
+const qwen4Preset = (id: string, aliases: string[] = []): ModelLimitPreset => {
+  const url = `https://help.aliyun.com/zh/model-studio/${id}`;
+  return {
+    ids: [id],
+    aliases,
+    sourceLabel: '通义千问 Qwen4 百炼官方参数',
+    contextWindow: [official(1_000_000, '官方上下文 1,000,000', url, DECEMBER_CHECKED_AT)],
+    maxOutputTokens: [
+      official(131_072, '非思考模式最大输出 131,072', url, DECEMBER_CHECKED_AT),
+      official(262_144, '思考模式最大输出 262,144', url, DECEMBER_CHECKED_AT)
+    ]
+  };
+};
+
 export const MODEL_LIMITS: ModelLimitPreset[] = [
   // 智谱
   {
-    ids: ['glm-5.3-flash'],
-    sourceLabel: '智谱 GLM-5.3-Flash 官方参数',
-    contextWindow: [official(1_048_576, '官方上下文 1,048,576', BIGMODEL_GLM_53_FLASH_URL, CURRENT_CHECKED_AT)],
-    maxOutputTokens: [official(131_072, '官方最大输出 131,072', BIGMODEL_GLM_53_FLASH_URL, CURRENT_CHECKED_AT)]
+    ids: ['glm-5.4'],
+    sourceLabel: '智谱 GLM-5.4 官方参数',
+    contextWindow: [official(1_048_576, '官方上下文 1,048,576', BIGMODEL_GLM_54_URL, DECEMBER_CHECKED_AT)],
+    maxOutputTokens: [official(131_072, '官方最大输出 131,072', BIGMODEL_GLM_54_URL, DECEMBER_CHECKED_AT)]
+  },
+  {
+    ids: ['glm-5.3-flash', 'glm-5.3-flashx'],
+    sourceLabel: '智谱 GLM-5.3-Flash/FlashX 官方参数',
+    contextWindow: [official(1_048_576, '官方上下文 1,048,576', BIGMODEL_GLM_53_FLASH_URL, DECEMBER_CHECKED_AT)],
+    maxOutputTokens: [official(131_072, '官方最大输出 131,072', BIGMODEL_GLM_53_FLASH_URL, DECEMBER_CHECKED_AT)]
   },
   {
     ids: ['glm-5.3'],
@@ -179,15 +211,17 @@ export const MODEL_LIMITS: ModelLimitPreset[] = [
   // DeepSeek
   {
     ids: ['deepseek-flash', 'deepseek-4.1-flash', 'deepseek-v4.1-flash', 'deepseek-v4-flash', 'deepseek-v4-flash-vision-exp'],
-    sourceLabel: 'DeepSeek V4.1 Flash 官方参数',
-    contextWindow: [deepSeekOfficial(1_048_576, '官方上下文 1,048,576')],
-    maxOutputTokens: [deepSeekOfficial(393_216, '官方最大输出 393,216')]
+    aliases: ['deepseek-flash-latest', 'deepseek-v4.1-flash-latest', 'deepseek-v4-flash-latest'],
+    sourceLabel: 'DeepSeek V4.1 Flash-1017 官方参数',
+    contextWindow: [deepSeekOfficial(1_048_576, '官方上下文 1,048,576', DECEMBER_CHECKED_AT)],
+    maxOutputTokens: [deepSeekOfficial(393_216, '官方最大输出 393,216', DECEMBER_CHECKED_AT)]
   },
   {
     ids: ['deepseek-v4-pro'],
-    sourceLabel: 'DeepSeek V4 Pro 官方参数',
-    contextWindow: [deepSeekOfficial(1_048_576, '官方上下文 1,048,576')],
-    maxOutputTokens: [deepSeekOfficial(393_216, '官方最大输出 393,216')]
+    aliases: ['deepseek-pro', 'deepseek-pro-latest'],
+    sourceLabel: 'DeepSeek V4 Pro-0813 官方参数',
+    contextWindow: [deepSeekOfficial(1_048_576, '官方上下文 1,048,576', DECEMBER_CHECKED_AT)],
+    maxOutputTokens: [deepSeekOfficial(393_216, '官方最大输出 393,216', DECEMBER_CHECKED_AT)]
   },
   {
     ids: ['deepseek-v3.2', 'deepseek-v3.2-thinking', 'deepseek-v3.2-exp', 'deepseek-v3.2-exp-thinking'],
@@ -209,6 +243,8 @@ export const MODEL_LIMITS: ModelLimitPreset[] = [
   },
 
   // 通义千问
+  qwen4Preset('qwen4-max', ['qwen4-max-preview']),
+  qwen4Preset('qwen4-35b-a3b'),
   {
     ids: ['qwen3.8-max', 'qwen3.8-flash'],
     sourceLabel: '通义千问官方上下文和内置输出参数',
@@ -224,12 +260,22 @@ export const MODEL_LIMITS: ModelLimitPreset[] = [
 
   // MiniMax
   {
-    ids: ['minimax-m3'],
-    sourceLabel: 'MiniMax 官方上下文和输出参数',
-    contextWindow: [official(1_000_000, '官方上下文 1,000,000', MINIMAX_URL)],
+    ids: ['minimax-m4'],
+    sourceLabel: 'MiniMax M4 官方参数',
+    contextWindow: [official(1_000_000, '官方上下文 1,000,000', MINIMAX_SDK_URL, DECEMBER_CHECKED_AT)],
     maxOutputTokens: [
-      official(131_072, '官方推荐输出 131,072', MINIMAX_URL),
-      official(524_288, '官方输出上限 524,288', MINIMAX_URL)
+      official(131_072, '官方推荐输出 131,072', MINIMAX_CHAT_URL, DECEMBER_CHECKED_AT),
+      official(262_144, '官方输出上限 262,144', MINIMAX_CHAT_URL, DECEMBER_CHECKED_AT)
+    ]
+  },
+  {
+    ids: ['minimax-m3.1-flash', 'minimax-m3'],
+    aliases: ['minimax-m3-1-flash'],
+    sourceLabel: 'MiniMax 官方上下文和输出参数',
+    contextWindow: [official(1_000_000, '官方上下文 1,000,000', MINIMAX_SDK_URL, DECEMBER_CHECKED_AT)],
+    maxOutputTokens: [
+      official(131_072, '官方推荐输出 131,072', MINIMAX_CHAT_URL, DECEMBER_CHECKED_AT),
+      official(524_288, '官方输出上限 524,288', MINIMAX_CHAT_URL, DECEMBER_CHECKED_AT)
     ]
   },
   {
@@ -267,10 +313,10 @@ export const MODEL_LIMITS: ModelLimitPreset[] = [
     ids: ['kimi-k3.1-pro'],
     aliases: ['kimi-k3.1', 'kimi-k3.1-pro-highspeed', 'kimi-k3-1-pro', 'kimi-k3-1-pro-highspeed'],
     sourceLabel: 'Moonshot Kimi K3.1 Pro 官方参数',
-    contextWindow: [official(1_048_576, '官方上下文 1,048,576', KIMI_K31_PRO_URL, NEWEST_CHECKED_AT)],
+    contextWindow: [official(1_048_576, '官方上下文 1,048,576', KIMI_K31_PRO_URL, DECEMBER_CHECKED_AT)],
     maxOutputTokens: [
-      official(131_072, '官方默认输出 131,072', KIMI_K31_PRO_URL, NEWEST_CHECKED_AT),
-      official(1_048_576, '官方最大输出 1,048,576', KIMI_K31_PRO_URL, NEWEST_CHECKED_AT)
+      official(131_072, '官方默认输出 131,072', KIMI_K31_PRO_URL, DECEMBER_CHECKED_AT),
+      official(1_048_576, '官方最大输出 1,048,576', KIMI_K31_PRO_URL, DECEMBER_CHECKED_AT)
     ]
   },
   {
@@ -370,26 +416,40 @@ export const MODEL_LIMITS: ModelLimitPreset[] = [
 
   // OpenAI / Codex
   {
-    ids: ['gpt-6.1-sol'],
-    sourceLabel: 'GPT-6.1 Sol Codex 目录参数和 GPT 系列输出建议',
+    ids: ['gpt-6.3-astra', 'gpt-6.2-astra'],
+    aliases: ['gpt-6.2-astra-pro'],
+    sourceLabel: 'GPT Astra 的 Codex 上下文和 OpenRouter 目录参数',
     contextWindow: [
-      openAiClientDefault(272_000, 'Codex 默认上下文 272,000', UPDATED_CHECKED_AT),
-      openAiClientDefault(872_000, 'Codex 最大上下文 872,000', UPDATED_CHECKED_AT)
+      openAiClientDefault(272_000, 'Codex 默认上下文 272,000', DECEMBER_CHECKED_AT),
+      openAiClientDefault(872_000, 'Codex 最大上下文 872,000', DECEMBER_CHECKED_AT),
+      openRouterCandidate(1_050_000, 'OpenRouter 上下文 1,050,000')
     ],
     compactThresholdPercent: gptCompactThreshold(),
-    maxOutputTokens: [fallback(128_000, 'GPT 系列建议最大输出 128,000')]
+    maxOutputTokens: [openRouterCandidate(128_000, 'OpenRouter 最大输出 128,000')]
+  },
+  {
+    ids: ['gpt-6.2-sol', 'gpt-6.1-sol'],
+    aliases: ['gpt-6.2-sol-pro', 'gpt-6.1-sol-pro'],
+    sourceLabel: 'GPT Sol 的 Codex 上下文和 OpenRouter 目录参数',
+    contextWindow: [
+      openAiClientDefault(500_000, 'Codex 默认上下文 500,000', DECEMBER_CHECKED_AT),
+      openAiClientDefault(872_000, 'Codex 最大上下文 872,000', DECEMBER_CHECKED_AT),
+      openRouterCandidate(1_050_000, 'OpenRouter 上下文 1,050,000')
+    ],
+    compactThresholdPercent: gptCompactThreshold(),
+    maxOutputTokens: [openRouterCandidate(128_000, 'OpenRouter 最大输出 128,000')]
   },
   {
     ids: ['gpt-6.1-terra'],
     aliases: ['gpt-6.1-terra-pro', 'gpt-6.1-terra-fast'],
     sourceLabel: 'GPT-6.1 Terra Codex 目录参数和 OpenAI 文档候选',
     contextWindow: [
-      openAiClientDefault(272_000, 'Codex 默认上下文 272,000', NEWEST_CHECKED_AT),
-      openAiClientDefault(872_000, 'Codex 最大上下文 872,000', NEWEST_CHECKED_AT),
-      official(1_050_000, 'API 文档上下文 1,050,000', OPENAI_GPT_61_TERRA_URL, NEWEST_CHECKED_AT)
+      openAiClientDefault(500_000, 'Codex 默认上下文 500,000', DECEMBER_CHECKED_AT),
+      openAiClientDefault(872_000, 'Codex 最大上下文 872,000', DECEMBER_CHECKED_AT),
+      official(1_050_000, 'API 文档上下文 1,050,000', OPENAI_GPT_61_TERRA_URL, OCTOBER_29_CHECKED_AT)
     ],
     compactThresholdPercent: gptCompactThreshold(),
-    maxOutputTokens: [official(128_000, 'API 文档最大输出 128,000', OPENAI_GPT_61_TERRA_URL, NEWEST_CHECKED_AT)]
+    maxOutputTokens: [official(128_000, 'API 文档最大输出 128,000', OPENAI_GPT_61_TERRA_URL, OCTOBER_29_CHECKED_AT)]
   },
   {
     ids: ['gpt-6-astra'],

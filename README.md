@@ -55,7 +55,21 @@ Provider 字段：
 
 当前模型的内置默认值包括：GPT-6 Astra、GPT-6 Sol、GPT-6 Luna 和 Daybreak Blue `272000/128000`，Daybreak Red `372000/128000`，Claude Opus 4.8、Opus 5、Opus 5.5、Fable 5、Fable 5.1、Mythos 5、Mythos 5.1 和 Mythos Preview `1000000/128000`，Claude Sonnet 5 `1000000/64000`，Claude Haiku 4.5、Claude Sonnet 4.5 `200000/64000`，DeepSeek V3.2 `163840/65536`，DeepSeek V4.1 Flash（canonical ID 为 `deepseek-flash`，兼容 `deepseek-4.1-flash`、`deepseek-v4.1-flash` 和历史名称）及 V4 Pro `1048576/393216`。数值依次表示上下文窗口和最大输出。GPT-6 Astra、GPT-6 Sol、GPT-6 Luna 和 Daybreak Blue 另外提供 `872000` 最大上下文候选。
 
-GPT-6.1 Sol 和 GPT-6.1 Terra 的内置默认值为 `272000/128000`，并提供 `872000` 最大上下文候选；GPT-6.1 Terra 另外提供 OpenAI 文档 `1050000` 上下文候选。Claude Sonnet 5.5 和 Claude Haiku 5.5 的内置默认值为 `1000000/64000`。GPT-6.1 系列模型的上下文来自 Codex 模型目录和 OpenAI 文档，两个 Claude 模型的上下文来自官方系统卡。这些模型的最大输出字段采用系列建议值或官方文档值，拉取模型时优先使用接口返回的最大输出元数据。
+下表列出 2026 年 12 月核对的模型参数，单位为 token。拉取模型时，接口返回的参数优先于内置候选。
+
+| 模型 | 默认上下文 | 默认输出 | 其他候选 |
+| --- | ---: | ---: | --- |
+| GPT-6.3 Astra、GPT-6.2 Astra | 272000 | 128000 | Codex 最大上下文 872000，OpenRouter 上下文 1050000 |
+| GPT-6.2 Sol、GPT-6.1 Sol | 500000 | 128000 | Codex 最大上下文 872000，OpenRouter 上下文 1050000 |
+| GPT-6.1 Terra | 500000 | 128000 | Codex 最大上下文 872000，OpenAI 文档上下文 1050000 |
+| MiniMax M4 | 1000000 | 131072 | 输出上限 262144 |
+| MiniMax M3.1 Flash | 1000000 | 131072 | 输出上限 524288 |
+| Qwen4 Max、Qwen4 35B A3B | 1000000 | 131072 | 思考模式输出上限 262144 |
+| GLM-5.4、GLM-5.3 FlashX | 1048576 | 131072 | — |
+
+表中 GPT 的默认上下文来自本机 Codex 模型目录。Astra 和 Sol 的输出值来自 OpenRouter 模型目录。DeepSeek 支持 `deepseek-v4.1-flash-1017`、`deepseek-v4-pro-0813` 以及 `deepseek-flash-latest`、`deepseek-pro-latest`。
+
+Claude Sonnet 5.5 和 Claude Haiku 5.5 的内置默认值为 `1000000/64000`。上下文来自官方系统卡，最大输出采用系列建议值。
 
 Kimi K3 和 Kimi K3.1 Pro 的内置默认值为 `1048576/131072`，并提供 `1048576` 最大输出候选；Kimi K3.1 Pro Highspeed 使用与 Kimi K3.1 Pro 相同的参数。Kimi K2.7 Code、Kimi K2.7 Code Highspeed 和 Kimi K2.6 的内置默认值为 `262144/32768`。
 
